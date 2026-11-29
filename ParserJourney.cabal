@@ -167,3 +167,11 @@ test-suite ParserJourney-test
 
     build-tool-depends:
         hspec-discover:hspec-discover
+
+executable parser-playground
+    main-is:          Main.hs
+    hs-source-dirs:   playground
+    build-depends:
+        base,
+        ParserJourney
+    default-language: GHC2021

@@ -1,12 +1,14 @@
-{-# LANGUAGE FlexibleContexts #-}
-{-# LANGUAGE InstanceSigs     #-}
-{-# LANGUAGE KindSignatures   #-}
+{-# LANGUAGE FlexibleContexts    #-}
+{-# LANGUAGE InstanceSigs        #-}
+{-# LANGUAGE KindSignatures      #-}
+{-# LANGUAGE OverloadedRecordDot #-}
 
 module ParserJourney.Parser
   ( ParserT(ParserT)
   , runParser
   , Parser
   , parse
+  , parseFile
   , throwError
   , getPosition
   ) where
@@ -14,8 +16,9 @@ module ParserJourney.Parser
 import           Control.Applicative       (Alternative (..))
 import           Data.Functor.Identity     (Identity)
 import           Data.Kind                 (Type)
-import           ParserJourney.ParserInput (ParserState (..), Position,
-                                            parserState)
+import           ParserJourney.ParserError (ParseError (..))
+import           ParserJourney.ParserInput (ParserState (..),
+                                            Position (Position), parserState)
 
 newtype ParserT s e (m :: Type -> Type) a
   = ParserT { runParser :: ParserState s -> m (Either e (a, ParserState s)) }
@@ -77,3 +80,35 @@ parse
   -> s
   -> m (Either e (a, ParserState s))
 parse p inp = runParser p (parserState inp)
+
+parseFile
+  :: Monad m
+  => ParserT String ParseError m a
+  -> String
+  -> FilePath
+  -> m (a, ParserState String)
+parseFile p source file = do
+  result <- runParser p (parserState source)
+  pure $ case result of
+    Left err -> error $ reportError file source err
+    Right x  -> x
+
+reportError
+  :: FilePath
+  -> String
+  -> ParseError
+  -> String
+reportError file source err =
+  let Position col line = err.errorPosition
+      sourceLines       = lines source
+      sourceLine        = case drop (line - 1) sourceLines of
+                                  (x:_) -> x
+                                  []    -> ""
+  in unlines $ map ("   " ++)
+       [ "",
+         file ++ ":" ++ show line ++ ":" ++ show col
+           ++ ": " ++ err.errorMessage
+       , ""
+       , show line ++ " | " ++ sourceLine
+       , replicate (length (show line) + 3 + col - 1) ' ' ++ "^"
+       ]
