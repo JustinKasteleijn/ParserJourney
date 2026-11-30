@@ -1,5 +1,3 @@
-{-# LANGUAGE OverloadedRecordDot #-}
-
 module Main where
 
 import           Control.Applicative       hiding (some)
@@ -8,6 +6,7 @@ import           Control.Exception         (evaluate)
 import           Criterion.Main
 import           Data.Functor.Identity     (runIdentity)
 import           Data.List                 (intercalate)
+import qualified Data.Text                 as T
 import           ParserJourney.Combinators
 import           ParserJourney.Parser
 import           ParserJourney.ParserInput
@@ -15,25 +14,37 @@ import           Prelude                   hiding (lines)
 
 main :: IO ()
 main = do
-  input' <- evaluate (force inputt)
+  inputString' <- evaluate (force inputString)
+  inputText'   <- evaluate (force inputText)
+
   defaultMain
-    [ bench "Array example of 100.000 elements" $
-        nf parseExample input'
+    [ bench "String" $ nf parseString inputString'
+    , bench "Text"   $ nf parseText inputText'
     ]
 
-inputt :: String
-inputt = "[" ++ intercalate "," (replicate 10000 "1.0,2.2,3.31482434241") ++ "]"
+inputString :: String
+inputString =
+  "[" ++ intercalate "," (replicate 10000 "1,2,3,4,5,6,7,8,9") ++ "]"
+
+inputText :: T.Text
+inputText = T.pack inputString
 
 instance NFData s => NFData (ParserState s) where
   rnf (ParserState inp position) =
     rnf inp `seq` rnf position
 
 instance NFData Position where
-  rnf (Position line column) =
-    rnf line `seq` rnf column
+  rnf (Position column line) =
+    rnf column `seq` rnf line
 
-parseExample :: String -> ([Double], ParserState String)
-parseExample inp =
-  case runIdentity (parse (bracket (decimal `sepBy1` char ',')) inp) of
+parseString :: String -> ([Integer], ParserState String)
+parseString inp =
+  case runIdentity (parse (bracket (integer `sepBy1` char ',')) inp) of
+    Left err          -> error err
+    Right (r', state) -> (r', state)
+
+parseText :: T.Text -> ([Integer], ParserState T.Text)
+parseText inp =
+  case runIdentity (parse (bracket (integer `sepBy1` char ',')) inp) of
     Left err          -> error err
     Right (r', state) -> (r', state)

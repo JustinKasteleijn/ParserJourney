@@ -105,7 +105,8 @@ benchmark parser-bench
       base,
       ParserJourney,
       criterion,
-      deepseq
+      deepseq,
+      text
   default-language: GHC2021
 
 
