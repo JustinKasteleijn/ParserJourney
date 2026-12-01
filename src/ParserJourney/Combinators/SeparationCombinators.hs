@@ -64,3 +64,14 @@ lines1
   ) => ParserT s e m a
     -> ParserT s e m [a]
 lines1 line = line `sepEndBy1` newline
+
+lines0
+  :: (Parsable s,
+      ParserError e ,
+      Monoid e,
+      Monad m,
+      Show (Elem s),
+      Positioned (Elem s)
+  ) => ParserT s e m a
+    -> ParserT s e m [a]
+lines0 line = line `sepEndBy0` newline
