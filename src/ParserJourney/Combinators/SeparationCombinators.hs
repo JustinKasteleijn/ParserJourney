@@ -54,7 +54,7 @@ sepEndBy0
     -> ParserT s e m [a]
 sepEndBy0 p psep = sepBy0 p psep <* optional psep
 
-lines
+lines1
   :: (Parsable s,
       ParserError e ,
       Monoid e,
@@ -63,4 +63,4 @@ lines
       Positioned (Elem s)
   ) => ParserT s e m a
     -> ParserT s e m [a]
-lines line = line `sepEndBy1` newline
+lines1 line = line `sepEndBy1` newline

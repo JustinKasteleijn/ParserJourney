@@ -81,17 +81,25 @@ parse
   -> m (Either e (a, ParserState s))
 parse p inp = runParser p (parserState inp)
 
-parseFile
+parseString
   :: Monad m
   => ParserT String ParseError m a
   -> String
   -> FilePath
   -> m (a, ParserState String)
-parseFile p source file = do
+parseString p source file = do
   result <- runParser p (parserState source)
   pure $ case result of
     Left err -> error $ reportError file source err
     Right x  -> x
+
+parseFile
+  :: ParserT String ParseError IO a
+  -> FilePath
+  -> IO (a, ParserState String)
+parseFile p file = do
+  source <- readFile file
+  parseString p source file
 
 reportError
   :: FilePath

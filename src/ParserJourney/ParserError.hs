@@ -49,10 +49,10 @@ instance ParserError ParseError where
   unexpectedMatch p s = ParseError p ("Unexpected match:" ++ s) []
 
   lesserThanMinbound :: forall a. (Bounded a, Show a) => Proxy a -> Position -> Integer -> ParseError
-  lesserThanMinbound _ p n = ParseError p ("Value below minimum: " ++ show n) []
+  lesserThanMinbound _ p n = ParseError p ("Value below minimum (" ++ show (minBound :: a) ++ ") : " ++ show n) []
 
   greatherThanMaxBound :: forall a. (Bounded a, Show a) => Proxy a -> Position -> Integer -> ParseError
-  greatherThanMaxBound _ p n = ParseError p ("Value above maximum: " ++ show n) []
+  greatherThanMaxBound _ p n = ParseError p ("Value above maximum ( " ++ show (maxBound :: a) ++ ") : " ++ show n) []
 
   addLabel :: String -> ParseError -> ParseError
   addLabel label err = err { errorLabels = label : err.errorLabels }
