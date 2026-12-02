@@ -112,6 +112,9 @@ reportError file source err =
       sourceLine        = case drop (line - 1) sourceLines of
                                   (x:_) -> x
                                   []    -> ""
+      labels            = case err.errorLabels of
+                              [] -> []
+                              xs -> ["Expected: " ++ unwords xs]
   in unlines $ map ("   " ++)
        [ "",
          file ++ ":" ++ show line ++ ":" ++ show col
@@ -119,4 +122,4 @@ reportError file source err =
        , ""
        , show line ++ " | " ++ sourceLine
        , replicate (length (show line) + 3 + col - 1) ' ' ++ "^"
-       ]
+       ] ++ labels
